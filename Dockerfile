@@ -10,7 +10,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY duskybot.py app.py start.py panel.html ./
+COPY duskybot.py tuner.py app.py start.py panel.html ./
 
 EXPOSE 8080
 CMD ["python", "-u", "app.py"]
