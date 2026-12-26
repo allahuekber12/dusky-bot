@@ -23,7 +23,7 @@ def build_args():
         sys.exit("[start] HATA: KICK_CHANNEL ortam degiskeni tanimli degil (orn: KICK_CHANNEL=kanaladi)")
 
     viewers = (os.environ.get("VIEWERS") or "500").strip() or "500"
-    args = ["-c", channel, "-n", viewers]
+    args = ["-c", channel, "-n", viewers, "--auto-start"]
 
     proxy_list = (os.environ.get("PROXY_LIST") or "").strip()
     if proxy_list:
@@ -68,6 +68,7 @@ def start_health_server(port):
 def main():
     args = build_args()
     sys.argv = ["duskybot.py"] + args
+    os.environ.setdefault("TERM", "xterm-256color")
 
     port_raw = (os.environ.get("PORT") or "").strip()
     if port_raw and port_raw != "0":
