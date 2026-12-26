@@ -1,0 +1,4 @@
+tls-client==2.0.0
+websockets>=15
+aiohttp>=3.9
+python-socks[asyncio]>=2.4

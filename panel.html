@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dusky Panel</title>
+<style>
+  :root{
+    --bg:#070b10; --card:#101823; --card2:#0b121b; --border:#1d2a38; --border2:#26374a;
+    --text:#e8eef5; --muted:#8191a3; --accent:#53fc18; --accent-soft:rgba(83,252,24,.12);
+    --red:#ff5c6c; --yellow:#f5c451; --cyan:#59d8ff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 480px at 12% -8%, rgba(83,252,24,.09), transparent 60%),
+      radial-gradient(800px 420px at 100% 0%, rgba(89,216,255,.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.45;
+  }
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px clamp(16px,3vw,36px);
+    border-bottom:1px solid var(--border);
+    background:rgba(7,11,16,.72);
+    backdrop-filter:blur(10px);
+    position:sticky;top:0;z-index:5;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#7dff4d,#2fe000);color:#061004;
+    font-weight:900;font-size:20px;box-shadow:0 0 26px rgba(83,252,24,.35);
+  }
+  .brand strong{display:block;font-size:15px;letter-spacing:.18em;line-height:1.1}
+  .brand span{display:block;font-size:10px;letter-spacing:.28em;color:var(--muted);margin-top:3px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border);background:var(--card2);font-size:12.5px;color:var(--muted);
+    white-space:nowrap;
+  }
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+  .pill.ok .dot{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .pill.ok{color:#c9f8b8;border-color:rgba(83,252,24,.35)}
+  .pill.err .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .pill.err{color:#ffc4ca;border-color:rgba(255,92,108,.4)}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:22px clamp(14px,3vw,36px) 48px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .stat{
+    border:1px solid var(--border);border-radius:14px;padding:14px 16px;
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    min-width:0;
+  }
+  .stat .label{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  .stat strong{font-size:20px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stat strong.on{color:var(--accent)}
+  .stat strong.off{color:var(--muted)}
+  .stat strong.mono{font-family:var(--mono);font-size:18px;letter-spacing:.02em}
+
+  .grid{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:16px;align-items:start}
+  .card{
+    border:1px solid var(--border);border-radius:16px;
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    padding:18px;
+    box-shadow:0 12px 34px rgba(0,0,0,.28);
+    min-width:0;
+  }
+  .card h2{margin:0 0 14px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#c7d3e0}
+
+  label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  input{
+    width:100%;margin-top:7px;padding:11px 12px;border-radius:10px;
+    border:1px solid var(--border2);background:#0a1119;color:var(--text);
+    font:inherit;font-size:14.5px;letter-spacing:normal;text-transform:none;outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input::placeholder{color:#5b6b7d}
+  input:focus{border-color:rgba(83,252,24,.65);box-shadow:0 0 0 3px rgba(83,252,24,.13)}
+
+  .preset-row{display:flex;gap:8px;margin-top:8px}
+  .chip{
+    border:1px solid var(--border2);background:transparent;color:var(--muted);
+    border-radius:999px;padding:5px 13px;font:inherit;font-size:12px;cursor:pointer;
+    transition:all .15s;
+  }
+  .chip:hover{border-color:rgba(83,252,24,.5);color:var(--accent)}
+
+  details{margin-bottom:12px}
+  summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;user-select:none;padding:2px 0 8px}
+  summary:hover{color:#c7d3e0}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+  .btn{
+    border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;
+    cursor:pointer;border:1px solid transparent;transition:transform .08s, filter .15s, opacity .15s;
+    flex:1 1 auto;min-width:96px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .btn.primary{background:linear-gradient(180deg,#79ff4a,#35e900);color:#041000;box-shadow:0 6px 22px rgba(83,252,24,.22)}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.07)}
+  .btn.ghost{background:#0b131d;border-color:var(--border2);color:#cdd9e5}
+  .btn.ghost:hover:not(:disabled){border-color:#3a5068}
+  .btn.danger{background:rgba(255,92,108,.07);border-color:rgba(255,92,108,.4);color:#ff8b97}
+  .btn.danger:hover:not(:disabled){background:rgba(255,92,108,.15)}
+  .btn.small{flex:0 0 auto;min-width:0;padding:7px 12px;font-size:12px;font-weight:600}
+
+  .form-err{min-height:18px;margin-top:10px;font-size:12.5px;color:#ff8b97;word-break:break-word}
+  .hint{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+
+  .logcard{display:flex;flex-direction:column;min-height:380px}
+  .loghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .loghead h2{margin:0}
+  .log{
+    margin:0;padding:14px 15px;border-radius:12px;border:1px solid #16212d;background:#05090e;
+    font-family:var(--mono);font-size:12.5px;line-height:1.55;color:#c3d0dd;
+    height:clamp(320px,52vh,620px);overflow:auto;white-space:pre-wrap;word-break:break-word;
+    scrollbar-width:thin;scrollbar-color:#243447 transparent;
+  }
+  .log:empty::before{content:"Henüz log yok. Başlat'a bastığında burada akacak.";color:#4d5c6d}
+  .log::-webkit-scrollbar{width:9px;height:9px}
+  .log::-webkit-scrollbar-thumb{background:#243447;border-radius:99px}
+  .log .ln{display:block}
+  .log .ln.panel{color:var(--cyan)}
+  .log .ln.ok{color:#9ff58a}
+  .log .ln.warn{color:var(--yellow)}
+  .log .ln.err{color:#ff8b97}
+  .log .ln.dim{color:#7b8a9b}
+
+  /* login */
+  .overlay{
+    position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;
+    background:rgba(4,7,11,.84);backdrop-filter:blur(9px);
+  }
+  .login-card{
+    width:100%;max-width:370px;border:1px solid var(--border);border-radius:18px;
+    background:linear-gradient(180deg,#111a26,#0b121b);padding:28px 24px 24px;
+    box-shadow:0 24px 70px rgba(0,0,0,.55);text-align:center;
+  }
+  .login-card .logo{margin:0 auto 14px;width:44px;height:44px;font-size:23px}
+  .login-card h1{margin:0 0 6px;font-size:20px;letter-spacing:.02em}
+  .login-card p{margin:0 0 18px;font-size:13.5px}
+  .login-card input{text-align:left}
+  .login-card .btn{width:100%;margin-top:12px}
+  .login-card .form-err{margin-top:10px}
+
+  @media (max-width:900px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{grid-template-columns:1fr}
+    .log{height:clamp(280px,46vh,520px)}
+  }
+  @media (max-width:480px){
+    .stat strong{font-size:17px}
+    .brand span{display:none}
+    .btn{padding:11px 12px}
+  }
+</style>
+</head>
+<body>
+
+<div id="login" class="overlay hidden">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <div class="logo">D</div>
+    <h1>Dusky Panel</h1>
+    <p class="muted">Panele girmek için şifreni yaz</p>
+    <input id="loginPass" type="password" placeholder="Panel şifresi" autocomplete="current-password">
+    <button type="submit" class="btn primary">Giriş Yap</button>
+    <div id="loginErr" class="form-err"></div>
+  </form>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">D</div>
+    <div><strong>DUSKY</strong><span>CONTROL PANEL</span></div>
+  </div>
+  <div id="connPill" class="pill"><span class="dot"></span><span id="connText">Bağlanıyor</span></div>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><span class="label">Durum</span><strong id="statRunning" class="off">—</strong></div>
+    <div class="stat"><span class="label">Kanal</span><strong id="statChannel">—</strong></div>
+    <div class="stat"><span class="label">İzleyici</span><strong id="statViewers">—</strong></div>
+    <div class="stat"><span class="label">Çalışma Süresi</span><strong id="statUptime" class="mono">—</strong></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Kontrol</h2>
+      <form id="controlForm" autocomplete="off">
+        <label>Kick Kanalı
+          <input id="channel" maxlength="200" placeholder="kanaladi veya https://kick.com/kanaladi">
+        </label>
+        <label>İzleyici Sayısı
+          <div class="preset-row">
+            <button type="button" class="chip" data-preset="300">300</button>
+            <button type="button" class="chip" data-preset="500">500</button>
+            <button type="button" class="chip" data-preset="1000">1000</button>
+          </div>
+          <input id="viewers" type="number" min="1" max="200000" step="1" value="500" inputmode="numeric">
+        </label>
+        <details>
+          <summary>Gelişmiş (ek argümanlar)</summary>
+          <label>Ek CLI argümanları
+            <input id="extraArgs" maxlength="400" placeholder="orn: --verbose --require-proxy">
+          </label>
+        </details>
+        <div id="formErr" class="form-err"></div>
+        <div class="actions">
+          <button type="submit" id="btnStart" class="btn primary">Başlat</button>
+          <button type="button" id="btnRestart" class="btn ghost">Yeniden Başlat</button>
+          <button type="button" id="btnStop" class="btn danger">Durdur</button>
+        </div>
+      </form>
+      <p class="hint">Railway ücretsiz planı 0.5 GB RAM verir; 300–500 arası başlamak güvenlidir. Panel şifresi Railway'de <b>PANEL_PASSWORD</b> değişkeniyle belirlenir.</p>
+    </div>
+
+    <div class="card logcard">
+      <div class="loghead">
+        <h2>Canlı Log</h2>
+        <button type="button" id="btnClearLog" class="btn ghost small">Görünümü Temizle</button>
+      </div>
+      <pre id="log" class="log"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    login: $("login"), loginForm: $("loginForm"), loginPass: $("loginPass"), loginErr: $("loginErr"),
+    connPill: $("connPill"), connText: $("connText"),
+    statRunning: $("statRunning"), statChannel: $("statChannel"),
+    statViewers: $("statViewers"), statUptime: $("statUptime"),
+    form: $("controlForm"), channel: $("channel"), viewers: $("viewers"), extraArgs: $("extraArgs"),
+    formErr: $("formErr"), btnStart: $("btnStart"), btnRestart: $("btnRestart"), btnStop: $("btnStop"),
+    log: $("log"), btnClearLog: $("btnClearLog")
+  };
+
+  let token = localStorage.getItem("dusky_token") || "";
+  let lastSeq = 0;
+  let pollTimer = null;
+  let polling = false;
+  let busy = false;
+  let authenticated = false;
+  let formLoaded = false;
+  let lastStatus = null;
+
+  function setConn(state, text) {
+    els.connPill.classList.remove("ok", "err");
+    if (state === "ok") els.connPill.classList.add("ok");
+    if (state === "err") els.connPill.classList.add("err");
+    els.connText.textContent = text;
+  }
+
+  async function api(path, options) {
+    options = options || {};
+    const headers = Object.assign({"Content-Type": "application/json"}, options.headers || {});
+    if (token) headers["X-Panel-Token"] = token;
+    const res = await fetch(path, Object.assign({}, options, {headers, cache: "no-store"}));
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (res.status === 401) {
+      authenticated = false;
+      showLogin();
+      const err = new Error(data.error || "Yetkisiz");
+      err.status = 401;
+      throw err;
+    }
+    if (!res.ok) {
+      const err = new Error(data.error || ("HTTP " + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function showLogin() {
+    stopPolling();
+    els.login.classList.remove("hidden");
+    els.loginErr.textContent = "";
+    setTimeout(() => els.loginPass.focus(), 50);
+  }
+
+  function hideLogin() {
+    els.login.classList.add("hidden");
+    els.loginErr.textContent = "";
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(poll, 1500);
+  }
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function fmtUptime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+
+  function fillFormOnce(d) {
+    if (formLoaded) return;
+    formLoaded = true;
+    if (d.channel) els.channel.value = d.channel;
+    if (d.viewers) els.viewers.value = d.viewers;
+    if (d.extra_args) els.extraArgs.value = d.extra_args;
+    if (d.extra_args) els.extraArgs.closest("details").open = true;
+  }
+
+  function applyStatus(d) {
+    lastStatus = d;
+    fillFormOnce(d);
+    els.statRunning.textContent = d.running ? "Çalışıyor" : "Durduruldu";
+    els.statRunning.className = d.running ? "on" : "off";
+    els.statChannel.textContent = d.channel || "—";
+    els.statViewers.textContent = d.viewers ? Number(d.viewers).toLocaleString("tr-TR") : "—";
+    els.statUptime.textContent = d.running ? fmtUptime(d.uptime) : "—";
+    updateButtons();
+  }
+
+  function updateButtons() {
+    const running = !!(lastStatus && lastStatus.running);
+    els.btnStart.disabled = busy || running;
+    els.btnRestart.disabled = busy || !running;
+    els.btnStop.disabled = busy || !running;
+    [els.channel, els.viewers].forEach((el) => { el.disabled = busy; });
+  }
+
+  function classify(line) {
+    if (line.indexOf("[panel]") === 0) return "panel";
+    if (/❌|HATA|Error|Traceback|Exception|FAIL|failed/i.test(line)) return "err";
+    if (/✅|✓|başarı|Başarı|success/i.test(line)) return "ok";
+    if (/⚠|UYARI|uyarı|429|Retry/i.test(line)) return "warn";
+    return "";
+  }
+
+  function appendLogs(entries) {
+    if (!entries || !entries.length) return;
+    const log = els.log;
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 70;
+    const frag = document.createDocumentFragment();
+    for (const item of entries) {
+      const seq = item[0], line = item[1];
+      if (seq <= lastSeq) continue;
+      lastSeq = seq;
+      const div = document.createElement("span");
+      div.className = "ln " + classify(line);
+      div.textContent = line;
+      frag.appendChild(div);
+    }
+    while (log.childNodes.length > 900) log.removeChild(log.firstChild);
+    log.appendChild(frag);
+    if (nearBottom) log.scrollTop = log.scrollHeight;
+  }
+
+  async function poll() {
+    if (polling || !authenticated) return;
+    polling = true;
+    try {
+      const d = await api("/api/status?since=" + lastSeq);
+      authenticated = true;
+      setConn("ok", "Panel bağlı");
+      applyStatus(d);
+      appendLogs(d.logs);
+      if ($("login").classList.contains("hidden") === false) hideLogin();
+    } catch (e) {
+      if (e && e.status === 401) {
+        // login ekranı gösterildi
+      } else {
+        setConn("err", "Bağlantı koptu");
+      }
+    } finally {
+      polling = false;
+    }
+  }
+
+  function payload() {
+    return {
+      channel: els.channel.value.trim(),
+      viewers: Number(els.viewers.value),
+      extra_args: els.extraArgs.value.trim()
+    };
+  }
+
+  async function runAction(path) {
+    if (busy) return;
+    const p = payload();
+    if (!p.channel) { els.formErr.textContent = "Kanal adı lazım kanka."; els.channel.focus(); return; }
+    if (!Number.isFinite(p.viewers) || p.viewers < 1) { els.formErr.textContent = "Geçerli bir izleyici sayısı gir."; els.viewers.focus(); return; }
+    els.formErr.textContent = "";
+    busy = true;
+    updateButtons();
+    try {
+      const d = await api(path, {method: "POST", body: JSON.stringify(p)});
+      applyStatus(d);
+    } catch (e) {
+      if (e.status !== 401) els.formErr.textContent = e.message || "Bir hata oldu";
+    } finally {
+      busy = false;
+      updateButtons();
+      poll();
+    }
+  }
+
+  els.form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    runAction("/api/start");
+  });
+  els.btnRestart.addEventListener("click", () => runAction("/api/restart"));
+  els.btnStop.addEventListener("click", () => runAction("/api/stop"));
+
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => { els.viewers.value = btn.getAttribute("data-preset"); });
+  });
+
+  els.btnClearLog.addEventListener("click", () => { els.log.innerHTML = ""; });
+
+  els.loginForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const pass = els.loginPass.value;
+    if (!pass) { els.loginErr.textContent = "Şifreyi yaz."; return; }
+    const old = token;
+    token = pass;
+    try {
+      const d = await api("/api/status?since=" + lastSeq);
+      localStorage.setItem("dusky_token", token);
+      authenticated = true;
+      hideLogin();
+      setConn("ok", "Panel bağlı");
+      applyStatus(d);
+      appendLogs(d.logs);
+      startPolling();
+    } catch (e) {
+      token = old;
+      els.loginErr.textContent = e.status === 401 ? "Şifre yanlış." : (e.message || "Sunucuya ulaşılamadı.");
+    }
+  });
+
+  async function bootstrap() {
+    setConn("", "Bağlanıyor");
+    try {
+      const d = await api("/api/status?since=0");
+      authenticated = true;
+      hideLogin();
+      setConn("ok", "Panel bağlı");
+      applyStatus(d);
+      appendLogs(d.logs);
+      startPolling();
+    } catch (e) {
+      if (e && e.status === 401) {
+        setConn("", "Şifre gerekli");
+        showLogin();
+      } else {
+        setConn("err", "Bağlantı koptu");
+        setTimeout(bootstrap, 3000);
+      }
+    }
+  }
+
+  bootstrap();
+})();
+</script>
+</body>
+</html>
