@@ -139,7 +139,7 @@ class BotManager:
 
             channel, viewers, extra_args, parsed = self.validate(channel, viewers, extra_args)
 
-            args = [sys.executable, "-u", str(BOT_FILE), "-c", channel, "-n", str(viewers)]
+            args = [sys.executable, "-u", str(BOT_FILE), "-c", channel, "-n", str(viewers), "--auto-start"]
             if PROXY_FILE.exists():
                 args += ["-p", "proxy.txt"]
             args += parsed
@@ -147,6 +147,7 @@ class BotManager:
             env = os.environ.copy()
             env["PYTHONUTF8"] = "1"
             env["PYTHONUNBUFFERED"] = "1"
+            env.setdefault("TERM", "xterm-256color")
             env.pop("PANEL_PASSWORD", None)
 
             self._append("[panel] Baslatiliyor: duskybot.py " + " ".join(args[3:]))
