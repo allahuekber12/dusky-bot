@@ -78,11 +78,20 @@ def main():
             print(f"[start] UYARI: health-check portu acilamadi ({port_raw}): {exc}", flush=True)
         time.sleep(1)
 
-    bot_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "duskybot.py")
+    here = os.path.dirname(os.path.abspath(__file__))
+    bot_path = os.path.join(here, "duskybot.py")
+    tuner_path = os.path.join(here, "tuner.py")
     print("[start] calistiriliyor: duskybot.py " + " ".join(args), flush=True)
 
-    import runpy
-    runpy.run_path(bot_path, run_name="__main__")
+    if os.path.exists(tuner_path):
+        # duskybot.py dosyasina dokunmadan calisma zamaninda optimize eder
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        from tuner import run_bot
+        run_bot(bot_path)
+    else:
+        import runpy
+        runpy.run_path(bot_path, run_name="__main__")
 
 
 if __name__ == "__main__":
