@@ -10,6 +10,7 @@ Ortam degiskenleri:
   EXTRA_ARGS      otomatik baslatma ekstra argumanlari
   AUTO_START      "0" yapilirsa KICK_CHANNEL olsa bile otomatik baslamaz
   PROXY_LIST      satir satir proxy listesi; varsa proxy.txt yazilir ve -p ile kullanilir
+  TUNE_*          tuner.py optimizasyon ayarlari (TUNE_DISABLE=1 kapatir; ayrintilar tuner.py)
 """
 
 import asyncio
@@ -26,6 +27,7 @@ from aiohttp import web
 
 BASE_DIR = Path(__file__).resolve().parent
 BOT_FILE = BASE_DIR / "duskybot.py"
+TUNER_FILE = BASE_DIR / "tuner.py"
 PANEL_FILE = BASE_DIR / "panel.html"
 PROXY_FILE = BASE_DIR / "proxy.txt"
 
@@ -139,7 +141,14 @@ class BotManager:
 
             channel, viewers, extra_args, parsed = self.validate(channel, viewers, extra_args)
 
-            args = [sys.executable, "-u", str(BOT_FILE), "-c", channel, "-n", str(viewers), "--auto-start"]
+            # tuner.py varsa botu optimize ederek baslatir (duskybot.py dosyasi degismez)
+            if TUNER_FILE.exists():
+                runner = TUNER_FILE
+                label = "duskybot.py (optimize)"
+            else:
+                runner = BOT_FILE
+                label = "duskybot.py"
+            args = [sys.executable, "-u", str(runner), "-c", channel, "-n", str(viewers), "--auto-start"]
             if PROXY_FILE.exists():
                 args += ["-p", "proxy.txt"]
             args += parsed
@@ -150,7 +159,7 @@ class BotManager:
             env.setdefault("TERM", "xterm-256color")
             env.pop("PANEL_PASSWORD", None)
 
-            self._append("[panel] Baslatiliyor: duskybot.py " + " ".join(args[3:]))
+            self._append("[panel] Baslatiliyor: " + label + " " + " ".join(args[3:]))
             try:
                 proc = await asyncio.create_subprocess_exec(
                     *args,
